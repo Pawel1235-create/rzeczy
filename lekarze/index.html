@@ -42,12 +42,14 @@ tbody tr:hover{background:var(--hover)}
 .lp{color:var(--soft);width:40px}
 .name{font-weight:600}
 .med{font-weight:800}
+.rate{font-weight:600}
+.weak{font-weight:400;font-style:italic}
 td small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 .ex{margin:0 0 32px;display:grid;gap:10px;max-width:940px}
 .ex div{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:center;gap:12px}
 .ex b{display:block;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:2px;white-space:nowrap}
 footer h2+p{margin:0 0 14px;font-size:16px;max-width:70ch}
-.viz{width:23%;padding-inline:12px}
+.viz{width:15%;padding-inline:12px}
 th.viz{padding:8px 12px;font-weight:600}
 .ax{display:flex;justify-content:space-between;font-size:13px;font-weight:400;color:var(--soft)}
 .track{position:relative;height:16px}
@@ -61,19 +63,20 @@ ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(
 li strong{display:block}
 footer p{margin:22px 0 0;font-size:14px}
 a{color:inherit;text-underline-offset:3px}
-@media(max-width:940px){
+@media(max-width:1120px){
 .phone{display:block;flex:1 1 200px}
 thead{display:none}
 table,tbody{display:block}
-tr{display:grid;grid-template-columns:3fr 3.4fr 2fr;row-gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+tr{display:grid;grid-template-columns:3fr 3.3fr 2.5fr;row-gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
 td{border:0;padding:2px 4px 2px 0}
 .lp{display:none}
 .name{grid-column:1/-1;font-size:17px}
 .name::before{content:attr(data-lp) ". ";color:var(--soft);font-weight:400}
 .viz{grid-column:1/-1;width:auto;padding:5px 0}
 td.n{text-align:left;font-size:15px;order:1}
-td.n:nth-child(6),td.n:nth-child(7){order:2}
-td.n::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--soft)}
+td.n:nth-child(8),td.n:nth-child(9){order:2}
+td.n:nth-child(7),td.n:nth-child(10){order:3}
+td.n::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;font-style:normal;color:var(--soft)}
 }
 </style>
 </head>
@@ -86,6 +89,8 @@ td.n::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;c
 <div class="phone"><label for="s">Sortuj według</label><select id="s">
 <option value="med:-1">Mediana, od najwyższej</option><option value="med:1">Mediana, od najniższej</option>
 <option value="avg:-1">Średnia, od najwyższej</option><option value="avg:1">Średnia, od najniższej</option>
+<option value="rate:-1">Za godzinę, od najwyższej</option><option value="rate:1">Za godzinę, od najniższej</option>
+<option value="h:-1">Godziny pracy, od największej liczby</option><option value="h:1">Godziny pracy, od najmniejszej liczby</option>
 <option value="hi:-1">Górne 10%, od najwyższych</option><option value="hi:1">Górne 10%, od najniższych</option>
 <option value="lo:-1">Dolne 10%, od najwyższych</option><option value="lo:1">Dolne 10%, od najniższych</option>
 <option value="n:-1">Liczba osób, od największej</option><option value="n:1">Liczba osób, od najmniejszej</option>
@@ -102,6 +107,8 @@ td.n::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;c
 <th class="viz">Rozpiętość<span class="ax"><span>0</span><span id="mid"></span><span id="max"></span></span></th>
 <th class="n" data-k="med"><button type="button">Mediana</button></th>
 <th class="n" data-k="avg"><button type="button">Średnia</button></th>
+<th class="n" data-k="rate"><button type="button">Za godzinę</button></th>
+<th class="n" data-k="h"><button type="button">Godzin<br>w mies.</button></th>
 <th class="n" data-k="lo"><button type="button">Dolne 10%</button></th>
 <th class="n" data-k="hi"><button type="button">Górne 10%</button></th>
 <th class="n" data-k="n"><button type="button">Osób</button></th>
@@ -123,90 +130,92 @@ td.n::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;c
 <li><strong>Koszty na ryczałcie</strong>Przy ryczałcie z kwoty na rękę trzeba jeszcze opłacić koszty firmy, np. gabinet i sprzęt. Najbardziej zawyża to wyniki dentystów i lekarzy z własnym gabinetem.</li>
 <li><strong>Brutto</strong>Na etacie, skali i podatku liniowym to dochód po kosztach. Na ryczałcie to przychód przed odjęciem kosztów.</li>
 <li><strong>Wszystkie miejsca pracy razem</strong>Etat, kontrakty, zlecenia i własna firma, także dochody spoza medycyny. Części z NFZ i prywatnej nie da się rozdzielić.</li>
-<li><strong>To nie jest stawka za etat</strong>Nie wiadomo, ile godzin ani miesięcy kto pracował. Kwota miesięczna to rok podzielony przez 12.</li>
+<li><strong>Za godzinę</strong>Średnia miesięczna podzielona przez średnią liczbę godzin pracy w miesiącu, zaokrąglona do 10 zł. Kwota miesięczna to rok podzielony przez 12, więc bez urlopu stawka wychodzi do ok. 9% wyższa.</li>
+<li><strong>Godziny pracy</strong>Z ankiety Naczelnej Izby Lekarskiej z lat 2016 i 2017, z dyżurami, także pod telefonem. Nowszego podziału na specjalizacje nie znaleziono, ale średnia dla lekarzy prawie się nie zmieniła: 234 godziny w miesiącu wtedy i ok. 55 godzin w tygodniu w ankiecie z 2026 r.</li>
+<li><strong>Stawki kursywą</strong>O godziny zapytano tam mniej niż 30 osób, więc to tylko przybliżenie. Im mniej ankiet, tym bardziej liczbę godzin zbliżono do średniej podobnych specjalizacji.</li>
 <li><strong>Mediana, dolne i górne 10%</strong>Połowa osób zarabia mniej niż mediana. Dolne 10% zarabia najwyżej podaną kwotę, a górne 10% co najmniej podaną.</li>
 <li><strong>Średnia</strong>Ministerstwo jej nie podało, więc oszacowano ją z progów co 10%. Na danych, w których prawdziwa średnia jest znana, metoda myliła się zwykle o ok. 2%, a w 9 na 10 przypadków o mniej niż 5%. Mniej pewne są małe grupy, chirurgia plastyczna i periodontologia.</li>
 <li><strong>Małe grupy</strong>Przy specjalizacjach oznaczonych „mała grupa” jest mniej niż 150 osób, więc wynik jest mniej pewny.</li>
 <li><strong>Czego tu brakuje</strong>Zestawienie nie wymienia dywidend ani zysków spółek z o.o. Ministerstwo nie sprawdzało, czy specjalizacje przypisano poprawnie.</li>
 </ul>
-<p>Źródło: <a href="https://krconsulting.pl/lekarze.html">KR Consulting</a>, na podstawie odpowiedzi Ministerstwa Finansów z 17 grudnia 2026 r. (znak BMI1.0123.4169.2026). Dane objęły 85 340 lekarzy i dentystów. Kwoty na rękę to przeliczenie własne. Dane i strona na licencji <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pl">CC BY-NC-SA 4.0</a>.</p>
+<p>Źródło: <a href="https://krconsulting.pl/lekarze.html">KR Consulting</a>, na podstawie odpowiedzi Ministerstwa Finansów z 17 grudnia 2026 r. (znak BMI1.0123.4169.2026). Dane objęły 85 340 lekarzy i dentystów. Godziny pracy: <a href="https://mpz.mz.gov.pl/wp-content/uploads/2020/06/podsumowanie_polska.pdf">Naczelna Izba Lekarska, tabela 14</a> i <a href="https://cowzdrowiu.pl/aktualnosci/post/55-godzin-pracy-tygodniowo-co-pochlania-czas-lekarzy">ankieta z 2026 r.</a> Kwoty na rękę, średnie i stawki za godzinę to przeliczenie własne. Dane i strona na licencji <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pl">CC BY-NC-SA 4.0</a>.</p>
 </div></footer>
 <script>
 {
-// [specjalizacja, liczba osób, brutto: dolne 10%, mediana, górne 10%, na rękę (szacunek): dolne 10%, mediana, górne 10%, średnia (szacunek): brutto, na rękę] – kwoty roczne w zł
+// [specjalizacja, liczba osób, brutto: dolne 10%, mediana, górne 10%, na rękę (szacunek): dolne 10%, mediana, górne 10%, średnia (szacunek): brutto, na rękę, godziny pracy w miesiącu (szacunek), liczba ankiet o godzinach] – kwoty roczne w zł
 const D=[
-["Endokrynologia ginekologiczna i rozrodczość", 103, 293357, 854130, 2322154, 180115, 680559, 1871286, 1279868, 1024070],
-["Neurochirurgia", 590, 144255, 793198, 1856226, 102002, 640077, 1534623, 969761, 790006],
-["Kardiochirurgia", 342, 284545, 697974, 1068514, 175043, 551243, 858887, 694824, 548925],
-["Chirurgia naczyniowa", 621, 206764, 651572, 1240660, 133826, 510903, 994666, 722086, 569562],
-["Urologia", 1332, 125930, 642710, 1330711, 89805, 508572, 1081335, 727560, 581140],
-["Chirurgia onkologiczna", 921, 223144, 646722, 1380877, 142165, 503980, 1093171, 764566, 598769],
-["Chirurgia plastyczna", 253, 154639, 630132, 2363162, 107288, 498996, 1936000, 1107756, 894723],
-["Radiologia i diagnostyka obrazowa", 3676, 213464, 618114, 1416283, 137237, 490988, 1160971, 762087, 612897],
-["Anestezjologia i intensywna terapia", 5507, 251305, 615912, 1009810, 156502, 487481, 817587, 637890, 506996],
-["Chirurgia klatki piersiowej", 219, 202783, 626927, 1053758, 131799, 483229, 817115, 641042, 493045],
-["Ortopedia i traumatologia narządu ruchu", 3935, 190409, 610880, 1274671, 125499, 480390, 1031419, 707104, 561540],
-["Transplantologia kliniczna", 102, 216881, 600339, 1163394, 138976, 455465, 887067, 668866, 506739],
-["Radioterapia onkologiczna", 418, 251054, 592700, 1018857, 156374, 450850, 777285, 633918, 480748],
-["Medycyna ratunkowa", 620, 247239, 558753, 997572, 154432, 435225, 798821, 604573, 474334],
-["Gastroenterologia", 1029, 184206, 552587, 1205339, 122341, 427087, 957002, 660730, 516312],
-["Ginekologia onkologiczna", 363, 224271, 563741, 1220816, 142739, 426727, 931128, 681871, 516628],
-["Otorynolaryngologia dziecięca", 207, 164267, 526763, 1175668, 112190, 405062, 929661, 632511, 492240],
-["Medycyna nuklearna", 142, 203789, 524198, 1375828, 132311, 402393, 1086220, 720514, 560640],
-["Chirurgia ogólna", 3703, 135925, 514571, 1027940, 96619, 397098, 820185, 573939, 448283],
-["Patomorfologia", 485, 163746, 513052, 1219038, 111925, 392039, 955632, 638977, 494449],
-["Kardiologia", 4834, 154685, 503569, 1043580, 107312, 385126, 821117, 580197, 449069],
-["Onkologia kliniczna", 879, 210587, 497585, 931804, 135772, 371775, 700630, 553687, 414389],
-["Hematologia", 440, 172218, 491892, 1005166, 116238, 363428, 748401, 563744, 417547],
-["Chirurgia dziecięca", 509, 101953, 460334, 831329, 73460, 344265, 633767, 471197, 354644],
-["Angiologia", 130, 150882, 445693, 1000846, 105376, 334724, 774701, 541782, 413176],
-["Chirurgia szczękowo-twarzowa", 398, 97146, 440415, 1346093, 70184, 332592, 1056072, 647863, 499442],
-["Endokrynologia", 1598, 108228, 425697, 940652, 77738, 320690, 737296, 505916, 388402],
-["Neonatologia", 1322, 109463, 423118, 708569, 78580, 316789, 548372, 424550, 321623],
-["Nefrologia", 1039, 159537, 404116, 702158, 109782, 304247, 532663, 428681, 321083],
-["Okulistyka", 3498, 89733, 401313, 1043861, 65130, 303938, 831270, 527285, 409751],
-["Kardiologia dziecięca", 172, 214421, 402816, 971873, 137724, 301874, 731783, 530474, 396688],
-["Ortodoncja", 1064, 65313, 393068, 1199977, 48483, 294496, 943189, 568488, 437303],
-["Otorynolaryngologia", 1857, 79126, 391597, 922136, 57899, 294399, 728416, 477600, 367904],
-["Neurologia", 3092, 116378, 388834, 762932, 83294, 293731, 587068, 431962, 326036],
-["Położnictwo i ginekologia", 5391, 73263, 389090, 869043, 53903, 290758, 679742, 457500, 349033],
-["Gastroenterologia dziecięca", 121, 157415, 407161, 720324, 108702, 287961, 504180, 438539, 308061],
-["Medycyna pracy", 1164, 124929, 379111, 1000273, 89123, 285879, 775360, 513547, 390418],
-["Endokrynologia i diabetologia dziecięca", 105, 134686, 379298, 742094, 95774, 278741, 541654, 426523, 310919],
-["Psychiatria dzieci i młodzieży", 457, 128900, 367428, 819274, 91830, 272412, 613488, 443294, 328610],
-["Psychiatria", 3367, 111470, 366531, 796543, 79948, 271134, 593682, 435015, 321249],
-["Dermatologia i wenerologia", 1805, 75102, 357412, 859909, 55156, 267690, 678906, 439588, 338199],
-["Audiologia i foniatria", 134, 96385, 351150, 845617, 69665, 265482, 660649, 433088, 330146],
-["Diabetologia", 1210, 125096, 351844, 730543, 89237, 261933, 554956, 410053, 306164],
-["Alergologia", 791, 99046, 348874, 770236, 71479, 261306, 593353, 417310, 314371],
-["Nefrologia dziecięca", 101, 173579, 369824, 720300, 116931, 259917, 501084, 426108, 297733],
-["Choroby płuc", 1966, 94600, 349345, 729665, 68448, 258811, 550644, 398511, 295698],
-["Reumatologia", 1308, 100637, 344898, 863588, 72564, 256037, 655588, 448730, 335241],
-["Choroby wewnętrzne", 5539, 109297, 341250, 724234, 78467, 253634, 551237, 401352, 299677],
-["Choroby zakaźne", 419, 87982, 347299, 684610, 63937, 253099, 497560, 384790, 278514],
-["Medycyna rodzinna", 6317, 120657, 335700, 811881, 86211, 250202, 625610, 431999, 325126],
-["Medycyna sportowa (cywilna)", 103, 61605, 326891, 874430, 45955, 241979, 669507, 439822, 329175],
-["Chirurgia stomatologiczna", 885, 48774, 300162, 947889, 37209, 222665, 737425, 450022, 340334],
-["Pediatria", 4299, 88174, 297916, 621007, 64067, 218381, 470824, 344658, 254927],
-["Neurologia dziecięca", 392, 81936, 296693, 642892, 59815, 215320, 479268, 349450, 255701],
-["Rehabilitacja medyczna", 851, 97824, 291752, 613028, 70646, 208195, 442215, 339267, 242869],
-["Stomatologia dziecięca", 483, 53846, 216827, 637359, 40666, 152329, 476772, 314090, 226743],
-["Periodontologia", 448, 40781, 213460, 646078, 31760, 149748, 483555, 320351, 231398],
-["Protetyka stomatologiczna", 1198, 25110, 184177, 644765, 19717, 127580, 488861, 300682, 219019],
-["Stomatologia zachowawcza z endodoncją", 1086, 34072, 170129, 509543, 26755, 114895, 376190, 249613, 176168]
+["Endokrynologia ginekologiczna i rozrodczość", 103, 293357, 854130, 2322154, 180115, 680559, 1871286, 1279868, 1024070, 248, 0],
+["Neurochirurgia", 590, 144255, 793198, 1856226, 102002, 640077, 1534623, 969761, 790006, 259, 6],
+["Kardiochirurgia", 342, 284545, 697974, 1068514, 175043, 551243, 858887, 694824, 548925, 240, 3],
+["Chirurgia naczyniowa", 621, 206764, 651572, 1240660, 133826, 510903, 994666, 722086, 569562, 247, 6],
+["Urologia", 1332, 125930, 642710, 1330711, 89805, 508572, 1081335, 727560, 581140, 249, 19],
+["Chirurgia onkologiczna", 921, 223144, 646722, 1380877, 142165, 503980, 1093171, 764566, 598769, 261, 18],
+["Chirurgia plastyczna", 253, 154639, 630132, 2363162, 107288, 498996, 1936000, 1107756, 894723, 247, 1],
+["Radiologia i diagnostyka obrazowa", 3676, 213464, 618114, 1416283, 137237, 490988, 1160971, 762087, 612897, 216, 51],
+["Anestezjologia i intensywna terapia", 5507, 251305, 615912, 1009810, 156502, 487481, 817587, 637890, 506996, 302, 143],
+["Chirurgia klatki piersiowej", 219, 202783, 626927, 1053758, 131799, 483229, 817115, 641042, 493045, 243, 8],
+["Ortopedia i traumatologia narządu ruchu", 3935, 190409, 610880, 1274671, 125499, 480390, 1031419, 707104, 561540, 245, 63],
+["Transplantologia kliniczna", 102, 216881, 600339, 1163394, 138976, 455465, 887067, 668866, 506739, 257, 8],
+["Radioterapia onkologiczna", 418, 251054, 592700, 1018857, 156374, 450850, 777285, 633918, 480748, 188, 15],
+["Medycyna ratunkowa", 620, 247239, 558753, 997572, 154432, 435225, 798821, 604573, 474334, 320, 22],
+["Gastroenterologia", 1029, 184206, 552587, 1205339, 122341, 427087, 957002, 660730, 516312, 211, 19],
+["Ginekologia onkologiczna", 363, 224271, 563741, 1220816, 142739, 426727, 931128, 681871, 516628, 247, 2],
+["Otorynolaryngologia dziecięca", 207, 164267, 526763, 1175668, 112190, 405062, 929661, 632511, 492240, 247, 5],
+["Medycyna nuklearna", 142, 203789, 524198, 1375828, 132311, 402393, 1086220, 720514, 560640, 199, 6],
+["Chirurgia ogólna", 3703, 135925, 514571, 1027940, 96619, 397098, 820185, 573939, 448283, 255, 142],
+["Patomorfologia", 485, 163746, 513052, 1219038, 111925, 392039, 955632, 638977, 494449, 200, 8],
+["Kardiologia", 4834, 154685, 503569, 1043580, 107312, 385126, 821117, 580197, 449069, 226, 83],
+["Onkologia kliniczna", 879, 210587, 497585, 931804, 135772, 371775, 700630, 553687, 414389, 202, 6],
+["Hematologia", 440, 172218, 491892, 1005166, 116238, 363428, 748401, 563744, 417547, 223, 9],
+["Chirurgia dziecięca", 509, 101953, 460334, 831329, 73460, 344265, 633767, 471197, 354644, 251, 20],
+["Angiologia", 130, 150882, 445693, 1000846, 105376, 334724, 774701, 541782, 413176, 208, 3],
+["Chirurgia szczękowo-twarzowa", 398, 97146, 440415, 1346093, 70184, 332592, 1056072, 647863, 499442, 246, 5],
+["Endokrynologia", 1598, 108228, 425697, 940652, 77738, 320690, 737296, 505916, 388402, 182, 20],
+["Neonatologia", 1322, 109463, 423118, 708569, 78580, 316789, 548372, 424550, 321623, 289, 29],
+["Nefrologia", 1039, 159537, 404116, 702158, 109782, 304247, 532663, 428681, 321083, 250, 25],
+["Okulistyka", 3498, 89733, 401313, 1043861, 65130, 303938, 831270, 527285, 409751, 174, 71],
+["Kardiologia dziecięca", 172, 214421, 402816, 971873, 137724, 301874, 731783, 530474, 396688, 206, 0],
+["Ortodoncja", 1064, 65313, 393068, 1199977, 48483, 294496, 943189, 568488, 437303, 160, 18],
+["Otorynolaryngologia", 1857, 79126, 391597, 922136, 57899, 294399, 728416, 477600, 367904, 234, 32],
+["Neurologia", 3092, 116378, 388834, 762932, 83294, 293731, 587068, 431962, 326036, 204, 78],
+["Położnictwo i ginekologia", 5391, 73263, 389090, 869043, 53903, 290758, 679742, 457500, 349033, 239, 92],
+["Gastroenterologia dziecięca", 121, 157415, 407161, 720324, 108702, 287961, 504180, 438539, 308061, 190, 2],
+["Medycyna pracy", 1164, 124929, 379111, 1000273, 89123, 285879, 775360, 513547, 390418, 196, 27],
+["Endokrynologia i diabetologia dziecięca", 105, 134686, 379298, 742094, 95774, 278741, 541654, 426523, 310919, 210, 4],
+["Psychiatria dzieci i młodzieży", 457, 128900, 367428, 819274, 91830, 272412, 613488, 443294, 328610, 212, 4],
+["Psychiatria", 3367, 111470, 366531, 796543, 79948, 271134, 593682, 435015, 321249, 206, 78],
+["Dermatologia i wenerologia", 1805, 75102, 357412, 859909, 55156, 267690, 678906, 439588, 338199, 162, 19],
+["Audiologia i foniatria", 134, 96385, 351150, 845617, 69665, 265482, 660649, 433088, 330146, 184, 8],
+["Diabetologia", 1210, 125096, 351844, 730543, 89237, 261933, 554956, 410053, 306164, 204, 27],
+["Alergologia", 791, 99046, 348874, 770236, 71479, 261306, 593353, 417310, 314371, 230, 34],
+["Nefrologia dziecięca", 101, 173579, 369824, 720300, 116931, 259917, 501084, 426108, 297733, 208, 2],
+["Choroby płuc", 1966, 94600, 349345, 729665, 68448, 258811, 550644, 398511, 295698, 222, 42],
+["Reumatologia", 1308, 100637, 344898, 863588, 72564, 256037, 655588, 448730, 335241, 193, 24],
+["Choroby wewnętrzne", 5539, 109297, 341250, 724234, 78467, 253634, 551237, 401352, 299677, 218, 403],
+["Choroby zakaźne", 419, 87982, 347299, 684610, 63937, 253099, 497560, 384790, 278514, 222, 21],
+["Medycyna rodzinna", 6317, 120657, 335700, 811881, 86211, 250202, 625610, 431999, 325126, 205, 108],
+["Medycyna sportowa (cywilna)", 103, 61605, 326891, 874430, 45955, 241979, 669507, 439822, 329175, 203, 2],
+["Chirurgia stomatologiczna", 885, 48774, 300162, 947889, 37209, 222665, 737425, 450022, 340334, 160, 21],
+["Pediatria", 4299, 88174, 297916, 621007, 64067, 218381, 470824, 344658, 254927, 217, 206],
+["Neurologia dziecięca", 392, 81936, 296693, 642892, 59815, 215320, 479268, 349450, 255701, 214, 5],
+["Rehabilitacja medyczna", 851, 97824, 291752, 613028, 70646, 208195, 442215, 339267, 242869, 202, 35],
+["Stomatologia dziecięca", 483, 53846, 216827, 637359, 40666, 152329, 476772, 314090, 226743, 164, 10],
+["Periodontologia", 448, 40781, 213460, 646078, 31760, 149748, 483555, 320351, 231398, 171, 9],
+["Protetyka stomatologiczna", 1198, 25110, 184177, 644765, 19717, 127580, 488861, 300682, 219019, 155, 17],
+["Stomatologia zachowawcza z endodoncją", 1086, 34072, 170129, 509543, 26755, 114895, 376190, 249613, 176168, 152, 131]
 ];
-const rows=D.map(([name,n,glo,gmed,ghi,lo,med,hi,gavg,avg])=>({name,n,glo,gmed,ghi,lo,med,hi,gavg,avg}));
+const rows=D.map(([name,n,glo,gmed,ghi,lo,med,hi,gavg,avg,h,a])=>({name,n,glo,gmed,ghi,lo,med,hi,gavg,avg,h,a,rate:avg/12/h,grate:gavg/12/h}));
 const $=i=>document.getElementById(i),MAX=2400000;
 const nf=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:0,useGrouping:'always'});
 const flat=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let st={k:'med',d:-1,y:false,q:''};
 const cmp=(a,b)=>st.d*(st.k==='name'?a.name.localeCompare(b.name,'pl'):a[st.k]-b[st.k])||a.name.localeCompare(b.name,'pl');
 function draw(){
-  const v=(x,g)=>nf.format(st.y?x:x/12)+' zł<small>brutto '+nf.format(st.y?g:g/12)+'</small>',u=x=>{const s=st.y?1000:100;return nf.format(Math.round((st.y?x:x/12)/s)*s)},w=(x,g)=>'ok. '+u(x)+' zł<small>brutto ok. '+u(g)+'</small>',p=x=>(x/MAX*100).toFixed(2)+'%',q=flat(st.q.trim());
+  const c=x=>st.y?nf.format(x/1000)+' tys.':nf.format(x/12),v=(x,g)=>c(x)+' zł<small>brutto '+c(g)+'</small>',u=x=>st.y?c(x):nf.format(Math.round(x/1200)*100),w=(x,g)=>'ok. '+u(x)+' zł<small>brutto ok. '+u(g)+'</small>',z=x=>nf.format(Math.round(x/10)*10),p=x=>(x/MAX*100).toFixed(2)+'%',q=flat(st.q.trim());
   const all=[...rows].sort(cmp).map((r,i)=>({...r,i:i+1})),L=all.filter(r=>flat(r.name).includes(q));
-  $('t').innerHTML=L.map(r=>`<tr><td class="lp">${r.i}</td><td class="name" data-lp="${r.i}">${r.name}${r.n<150?' <span class="few">mała grupa</span>':''}</td><td class="viz"><div class="track" aria-hidden="true"><i style="left:${p(r.lo)};width:${p(r.hi-r.lo)}"></i><b style="left:${p(r.med)}"></b></div></td><td class="n med" data-l="Mediana">${v(r.med,r.gmed)}</td><td class="n" data-l="Średnia">${w(r.avg,r.gavg)}</td><td class="n" data-l="Dolne 10%">${v(r.lo,r.glo)}</td><td class="n" data-l="Górne 10%">${v(r.hi,r.ghi)}</td><td class="n" data-l="Osób">${nf.format(r.n)}</td></tr>`).join('');
+  $('t').innerHTML=L.map(r=>`<tr><td class="lp">${r.i}</td><td class="name" data-lp="${r.i}">${r.name}${r.n<150?' <span class="few">mała grupa</span>':''}</td><td class="viz"><div class="track" aria-hidden="true"><i style="left:${p(r.lo)};width:${p(r.hi-r.lo)}"></i><b style="left:${p(r.med)}"></b></div></td><td class="n med" data-l="Mediana">${v(r.med,r.gmed)}</td><td class="n" data-l="Średnia">${w(r.avg,r.gavg)}</td><td class="n rate${r.a<30?' weak':''}" data-l="Za godzinę">ok. ${z(r.rate)} zł<small>brutto ok. ${z(r.grate)}</small></td><td class="n${r.a<30?' weak':''}" data-l="Godz. w mies.">${r.h}<small>ankiet: ${r.a}</small></td><td class="n" data-l="Dolne 10%">${v(r.lo,r.glo)}</td><td class="n" data-l="Górne 10%">${v(r.hi,r.ghi)}</td><td class="n" data-l="Osób">${nf.format(r.n)}</td></tr>`).join('');
   $('info').textContent=L.length?(q?`Znaleziono: ${L.length} z ${rows.length}. `:'')+(st.y?'Kwoty roczne na rękę (szacunek), pod nimi brutto.':'Kwoty miesięczne na rękę (szacunek), pod nimi brutto.')+' Kliknij nagłówek kolumny, aby posortować.':'Brak specjalizacji o takiej nazwie.';
-  if(L.length&&matchMedia('(max-width:940px)').matches)$('info').textContent=$('info').textContent.replace(' Kliknij nagłówek kolumny, aby posortować.','');
+  if(L.length&&matchMedia('(max-width:1120px)').matches)$('info').textContent=$('info').textContent.replace(' Kliknij nagłówek kolumny, aby posortować.','');
   $('mid').textContent=st.y?'1,2 mln':'100 tys.';$('max').textContent=st.y?'2,4 mln zł':'200 tys. zł';
   document.querySelectorAll('th[data-k]').forEach(h=>h.setAttribute('aria-sort',h.dataset.k===st.k?(st.d>0?'ascending':'descending'):'none'));
   $('s').value=st.k+':'+st.d;$('m').ariaPressed=!st.y;$('y').ariaPressed=st.y;
@@ -219,7 +228,7 @@ $('q').addEventListener('input',e=>set({q:e.target.value}));
 $('m').addEventListener('click',()=>set({y:false}));
 $('y').addEventListener('click',()=>set({y:true}));
 $('f').addEventListener('submit',e=>e.preventDefault());
-matchMedia('(max-width:940px)').addEventListener('change',draw);
+matchMedia('(max-width:1120px)').addEventListener('change',draw);
 draw();
 }
 </script>
