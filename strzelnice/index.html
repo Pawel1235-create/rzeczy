@@ -30,7 +30,7 @@ p{min-height:1.5em;margin:.7rem 0 0}
 <noscript>Włącz JavaScript, żeby otworzyć stronę.</noscript>
 <script>
 (async () => {
-  const PLIK = "index.dane", SOL = "GK8AGdnvzCa0O4xP/zk+8Q==", RUNDY = 600000, SCHOWEK = "strona-haslo-znajomi-" + SOL;
+  const PLIK = "index.dane", SOL = "giFvXa3orOzgJuUWagfzJw==", RUNDY = 600000, SCHOWEK = "strona-haslo-znajomi-" + SOL;
   const f = document.getElementById("f"), h = document.getElementById("h"), b = document.getElementById("b"), k = document.getElementById("k");
   const zB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
   const naB64 = t => btoa(String.fromCharCode(...new Uint8Array(t)));
@@ -64,7 +64,7 @@ p{min-height:1.5em;margin:.7rem 0 0}
     z.preventDefault();
     b.disabled = true; k.textContent = "Otwieram…";
     try {
-      const haslo = h.value.trim().toLowerCase().replace(/[\s\u2010-\u2015-]+/g, "-");
+      const haslo = h.value.trim().toLowerCase().replace(/[\s\u2010-\u2015-]+/g, "");
       const baza = await crypto.subtle.importKey("raw", new TextEncoder().encode(haslo), "PBKDF2", false, ["deriveBits"]);
       await pokaz(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: zB64(SOL), iterations: RUNDY}, baza, 256));
     } catch (e) {
