@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Strona na hasło</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 system-ui,sans-serif;background:light-dark(#f6f6f4,#16181a);color:light-dark(#1b1d1f,#eceae6)}
+form{width:min(21rem,calc(100vw - 3rem))}
+h1{font-size:1.35rem;margin:0 0 1rem}
+label{display:block;margin-bottom:.35rem}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:.7rem .8rem;border-radius:.5rem;border:1px solid light-dark(#8b8f93,#6d7276)}
+input{background:light-dark(#fff,#202326);color:inherit}
+button{margin-top:.7rem;border:0;background:light-dark(#1d4f7c,#8fc1ea);color:light-dark(#fff,#10202e);font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid light-dark(#5b9bd1,#cfe5f8);outline-offset:2px}
+p{min-height:1.5em;margin:.7rem 0 0}
+</style>
+</head>
+<body>
+<form id="f" hidden>
+  <h1>Ta strona jest na hasło</h1>
+  <label for="h">Hasło</label>
+  <input id="h" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+  <button id="b">Otwórz</button>
+  <p id="k" role="status"></p>
+</form>
+<noscript>Włącz JavaScript, żeby otworzyć stronę.</noscript>
+<script>
+(async () => {
+  const PLIK = "index.dane", SOL = "CPdSt5uDCg46gbVLEwcHwg==", RUNDY = 600000, SCHOWEK = "strona-haslo-kangur-" + SOL;
+  const f = document.getElementById("f"), h = document.getElementById("h"), b = document.getElementById("b"), k = document.getElementById("k");
+  const zB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const naB64 = t => btoa(String.fromCharCode(...new Uint8Array(t)));
+  let dane;
+  const pobierz = async () => {
+    if (dane) return dane;
+    const o = await fetch(PLIK, {cache: "no-cache"});
+    if (!o.ok) throw new Error("pobieranie");
+    return dane = new Uint8Array(await o.arrayBuffer());
+  };
+  const pokaz = async surowy => {
+    const d = await pobierz();
+    const klucz = await crypto.subtle.importKey("raw", surowy, "AES-GCM", false, ["decrypt"]);
+    const jawne = await crypto.subtle.decrypt({name: "AES-GCM", iv: d.slice(0, 12)}, klucz, d.slice(12));
+    const html = await new Response(new Blob([jawne]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    try { localStorage.setItem(SCHOWEK, naB64(surowy)); } catch (e) {}
+    addEventListener("load", () => {
+      const cel = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (cel) cel.scrollIntoView();
+    }, {once: true});
+    document.open(); document.write(html); document.close();
+  };
+  let zapisany = null;
+  try { zapisany = localStorage.getItem(SCHOWEK); } catch (e) {}
+  if (zapisany) {
+    try { await pokaz(zB64(zapisany)); return; }
+    catch (e) { if (e.name === "OperationError") { try { localStorage.removeItem(SCHOWEK); } catch (x) {} } }
+  }
+  f.hidden = false; h.focus();
+  f.addEventListener("submit", async z => {
+    z.preventDefault();
+    b.disabled = true; k.textContent = "Otwieram…";
+    try {
+      const haslo = h.value.trim().toLowerCase().replace(/[\s\u2010-\u2015-]+/g, "-");
+      const baza = await crypto.subtle.importKey("raw", new TextEncoder().encode(haslo), "PBKDF2", false, ["deriveBits"]);
+      await pokaz(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: zB64(SOL), iterations: RUNDY}, baza, 256));
+    } catch (e) {
+      b.disabled = false;
+      k.textContent = e.name === "OperationError" ? "Hasło się nie zgadza. Sprawdź je i wpisz jeszcze raz."
+        : e.message === "pobieranie" || e.name === "TypeError" ? "Nie udało się pobrać strony. Sprawdź internet i spróbuj ponownie."
+        : "Ta przeglądarka nie potrafi otworzyć strony. Zaktualizuj ją albo użyj innej.";
+      h.select();
+    }
+  });
+})();
+</script>
+</body>
+</html>
